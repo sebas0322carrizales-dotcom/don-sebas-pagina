@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taquería Don Sebas | ¡El auténtico sabor!</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="logo">
+      <div class="logo-badge">🌮</div>
+      <div>
+        <h1>TAQUERÍA <span class="highlight-yellow">DON SEBAS</span></h1>
+        <p class="tagline">¡El auténtico sabor de México!</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#inicio" class="active-link">Inicio</a>
+      <a href="#menu">Menú</a>
+      <a href="#seguimiento-section">Seguimiento</a>
+      <a href="#footer-legal">Legal</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="admin-nav-btn" id="open-admin-btn" style="display: none;">⚙️ Admin</button>
+      <button class="login-nav-btn" id="open-auth-btn">👤 Iniciar Sesión</button>
+      <button class="cart-btn" id="open-cart-btn">
+        🛒 Mi Carrito (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section id="inicio" class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h2>¡PIDE TUS TACOS FAVORITOS!</h2>
+      <p>Auténticos, frescos y directos a tu puerta.</p>
+      <a href="#menu" class="btn-red">ORDENAR AHORA</a>
+    </div>
+  </section>
+
+  <!-- MENÚ PRINCIPAL (15 PRODUCTOS + BÚSQUEDA + FILTROS) -->
+  <main id="menu" class="container">
+    <div class="menu-wrapper">
+      <div class="section-header">
+        <h2>NUESTRO MENÚ</h2>
+        <div class="menu-controls">
+          <input type="search" id="search-input" class="search-input" placeholder="Buscar taco, SKU o bebida...">
+          <div class="filters" id="category-filters">
+            <button class="filter-btn active" data-category="todos">Todos</button>
+            <button class="filter-btn" data-category="tacos">Tacos</button>
+            <button class="filter-btn" data-category="especiales">Especiales</button>
+            <button class="filter-btn" data-category="bebidas">Bebidas</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+  </main>
+
+  <!-- SEGUIMIENTO DE PEDIDOS Y DEVOLUCIONES / GARANTÍAS -->
+  <section id="seguimiento-section" class="container section-secondary">
+    <div class="menu-wrapper">
+      <div class="section-header">
+        <h2>SEGUIMIENTO DE PEDIDO Y GARANTÍAS</h2>
+      </div>
+
+      <div class="tracking-box">
+        <div class="tracking-search">
+          <input type="text" id="tracking-folio-input" placeholder="Ingresa tu folio (Ej. DS-1001)">
+          <button class="btn-red" id="track-order-btn">CONSULTAR FOLIO</button>
+        </div>
+        <div id="tracking-result" class="tracking-result">
+          <p class="muted-note">Consulta el estado de tu orden o visualiza tus pedidos recientes aquí.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL ADMINISTRATIVO (VISIBLE PARA ROL ADMIN) -->
+  <section id="admin-panel" class="container section-secondary" style="display: none;">
+    <div class="menu-wrapper admin-wrapper">
+      <div class="section-header">
+        <h2>PANEL ADMINISTRATIVO — DON SEBAS</h2>
+        <button class="btn-cookie-outline" id="close-admin-btn">Ocultar Panel</button>
+      </div>
+
+      <div class="admin-stats" id="admin-stats"></div>
+
+      <h3 class="admin-subtitle">Inventario y Stock (Prevención de Sobreventa)</h3>
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Ajuste Rápido</th>
+            </tr>
+          </thead>
+          <tbody id="admin-inventory-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="admin-subtitle">Pedidos Registrados y Cambio de Estado</h3>
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="admin-subtitle">Bitácora de Auditoría y Movimientos</h3>
+      <ul id="admin-audit-list" class="audit-list"></ul>
+    </div>
+  </section>
+
+  <!-- CARRITO LATERAL -->
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-header">
+      <h3>Tu Orden</h3>
+      <button class="close-btn" id="close-cart-btn">×</button>
+    </div>
+
+    <div class="cart-items" id="cart-items">
+      <p class="empty-msg">Tu carrito está vacío. ¡Agrega unos tacos!</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span id="cart-subtotal">$0.00 MXN</span>
+      </div>
+      <div class="summary-row">
+        <span>IVA (16%):</span>
+        <span id="cart-tax">$0.00 MXN</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total:</span>
+        <span id="cart-total">$0.00 MXN</span>
+      </div>
+      <button class="btn-red btn-block" id="checkout-btn">FINALIZAR PEDIDO</button>
+    </div>
+  </aside>
+
+  <!-- MODAL DETALLE DE PRODUCTO -->
+  <div class="modal" id="detail-modal">
+    <div class="modal-content modal-lg">
+      <span class="close-modal" id="close-detail-modal">×</span>
+      <div id="detail-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CHECKOUT -->
+  <div class="modal" id="checkout-modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-checkout-modal">×</span>
+      <h3>Confirmar Pedido (Simulación)</h3>
+      <form id="checkout-form">
+        <label>Nombre completo</label>
+        <input type="text" id="customer-name" required placeholder="Ej. Carlos Mendoza">
+
+        <label>Dirección de entrega</label>
+        <input type="text" id="customer-address" required placeholder="Calle, número y colonia">
+
+        <label>Método de pago simulado</label>
+        <select id="payment-method">
+          <option value="efectivo">Efectivo al recibir (Simulado)</option>
+          <option value="token-tarjeta">Tarjeta Sandbox (Token de prueba)</option>
+          <option value="transferencia">Transferencia SPEI (Simulada)</option>
+        </select>
+
+        <label class="cookie-option">
+          <input type="checkbox" id="accept-terms-checkout" required>
+          <span>Acepto los Términos y Condiciones y el Aviso de Privacidad.</span>
+        </label>
+
+        <button type="submit" class="btn-red btn-block">CONFIRMAR Y PAGAR</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE SOLICITUD DE DEVOLUCIÓN / GARANTÍA -->
+  <div class="modal" id="return-modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-return-modal">×</span>
+      <h3>Solicitar Devolución o Garantía</h3>
+      <form id="return-form" class="auth-form">
+        <label>Folio del pedido</label>
+        <input type="text" id="return-folio" required readonly>
+
+        <label>Motivo</label>
+        <select id="return-reason" required>
+          <option value="Producto incompleto">Producto incompleto</option>
+          <option value="Orden equivocada">Orden equivocada</option>
+          <option value="Temperatura o calidad">Temperatura o calidad</option>
+          <option value="Cancelacion antes de preparacion">Cancelación antes de preparación</option>
+        </select>
+
+        <label>Detalle / Evidencia</label>
+        <input type="text" id="return-notes" required placeholder="Describe lo ocurrido">
+
+        <button type="submit" class="btn-red btn-block">ENVIAR SOLICITUD</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE INICIO DE SESIÓN Y REGISTRO -->
+  <div class="modal" id="auth-modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-auth-modal">×</span>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Crear Cuenta</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>Correo electrónico</label>
+        <input type="email" id="login-email" required placeholder="cliente@donsebas.mx">
+
+        <label>Contraseña</label>
+        <input type="password" id="login-password" required placeholder="••••••••">
+
+        <p class="auth-hint">
+          Acceso demo Admin: <strong>admin@donsebas.mx</strong> / <strong>admin123</strong>
+        </p>
+
+        <button type="submit" class="btn-red btn-block">ENTRAR</button>
+      </form>
+
+      <form id="register-form" class="auth-form" style="display: none;">
+        <label>Nombre completo</label>
+        <input type="text" id="reg-name" required placeholder="Ej. Sebas Hernández">
+
+        <label>Correo electrónico</label>
+        <input type="email" id="reg-email" required placeholder="correo@ejemplo.com">
+
+        <label>Teléfono (para entregas)</label>
+        <input type="tel" id="reg-phone" required placeholder="867 123 4567">
+
+        <label>Contraseña</label>
+        <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres">
+
+        <button type="submit" class="btn-red btn-block">REGISTRARME</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INFORMATIVO / LEGAL -->
+  <div class="modal" id="info-modal">
+    <div class="modal-content modal-lg">
+      <span class="close-modal" id="close-info-modal">×</span>
+      <h3 id="info-modal-title">Título del apartado</h3>
+      <div id="info-modal-body" class="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER DE 4 COLUMNAS -->
+  <footer id="footer-legal" class="footer">
+    <div class="footer-columns">
+      <div class="footer-col">
+        <h4>COMPRAR</h4>
+        <ul>
+          <li><a href="#menu" onclick="filterFromFooter('todos')">Todo el menú</a></li>
+          <li><a href="#menu" onclick="filterFromFooter('tacos')">Tacos tradicionales</a></li>
+          <li><a href="#menu" onclick="filterFromFooter('especiales')">Especialidades y gringas</a></li>
+          <li><a href="#menu" onclick="filterFromFooter('bebidas')">Aguas frescas y bebidas</a></li>
+          <li><a href="#" onclick="openInfoModal('favoritos'); return false;">Favoritos de la casa</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>AYUDA</h4>
+        <ul>
+          <li><a href="#" onclick="openInfoModal('envios'); return false;">Envíos y tiempos de entrega</a></li>
+          <li><a href="#" onclick="openInfoModal('porciones'); return false;">Guía de porciones y salsas</a></li>
+          <li><a href="#" onclick="openInfoModal('contacto'); return false;">Contacto y sucursal</a></li>
+          <li><a href="#seguimiento-section">Seguimiento de pedido</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>LA TAQUERÍA</h4>
+        <ul>
+          <li><a href="#" onclick="openInfoModal('nosotros'); return false;">Sobre Don Sebas</a></li>
+          <li><a href="#" onclick="openInfoModal('eventos'); return false;">Taquizas y eventos</a></li>
+          <li><a href="#" onclick="openInfoModal('admin'); return false;">Acceso Admin</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>LEGAL Y TRANSPARENCIA</h4>
+        <ul>
+          <li><a href="#" class="highlight-link" onclick="openInfoModal('siete_apartados'); return false;">Ver los siete apartados</a></li>
+          <li><a href="#" onclick="openInfoModal('proveedor'); return false;">1. Proveedor y transparencia</a></li>
+          <li><a href="#" onclick="openInfoModal('terminos'); return false;">2. Términos, precios y facturación</a></li>
+          <li><a href="#" onclick="openInfoModal('garantias'); return false;">3. Garantías y devoluciones</a></li>
+          <li><a href="#" onclick="openInfoModal('promociones'); return false;">4. Promociones y ofertas</a></li>
+          <li><a href="#" onclick="openInfoModal('atencion'); return false;">5. Atención y reclamaciones</a></li>
+          <li><a href="#" onclick="openInfoModal('privacidad'); return false;">6. Privacidad y datos personales</a></li>
+          <li><a href="#" onclick="openInfoModal('propiedad'); return false;">7. Propiedad intelectual y seguridad</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Taquería Don Sebas — ¡El auténtico sabor de México! Todos los derechos reservados.</p>
+      <button class="cookie-reopen-btn" onclick="showCookieBanner()">🍪 Configurar Cookies</button>
+    </div>
+  </footer>
+
+  <!-- BANNER DE COOKIES -->
+  <div class="cookie-banner" id="cookie-banner">
+    <div class="cookie-content">
+      <div class="cookie-text">
+        <h4>🍪 Uso de Cookies en Taquería Don Sebas</h4>
+        <p>
+          Utilizamos cookies propias y de almacenamiento local para recordar tu carrito de compras, mejorar tu experiencia de navegación y analizar el tráfico del sitio conforme a la <strong>LFPDPPP</strong> y la <strong>NMX-COE-001-SCFI-2018</strong>.
+        </p>
+
+        <div class="cookie-settings" id="cookie-settings" style="display: none;">
+          <label class="cookie-option">
+            <input type="checkbox" checked disabled>
+            <span><strong>Estrictamente necesarias:</strong> Guardan tu carrito y sesión de pedido (obligatorias).</span>
+          </label>
+          <label class="cookie-option">
+            <input type="checkbox" id="cookie-analytics" checked>
+            <span><strong>Analíticas y rendimiento:</strong> Nos ayudan a saber qué tacos son los más pedidos.</span>
+          </label>
+          <label class="cookie-option">
+            <input type="checkbox" id="cookie-marketing">
+            <span><strong>Promociones personalizadas:</strong> Muestran descuentos y combos según tus gustos.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="cookie-actions">
+        <button class="btn-cookie-outline" id="toggle-cookie-settings">Configurar</button>
+        <button class="btn-cookie-outline" id="reject-cookies-btn">Solo esenciales</button>
+        <button class="btn-red" id="accept-cookies-btn">Aceptar todas</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
